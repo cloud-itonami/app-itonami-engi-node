@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-engi-node-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiEngiNode",
+  "ontologySha256": "74ca6821cdf085d439a4e71496522a5b86571dc7b07b56243eeb099382674c10",
+  "ontologyMetadataSha256": "0609a41c088563f80bb2afde1dea64f7b04f9945de7b0f605e69552012835828",
+  "sdkTreeSha256": "944ec640bf82656b4a77b8419ad53f3486e9d543dc1aa6c12eeee0d6f2a5547d",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "6ac985b8a8d5401d39c6ee200d23b4e3c462d4e15751842de8ec0d3f924a55b6"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "5461fa445872c6c12b228315b3e3d002dd01a092db71b16ed647ed443bafd102"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "b952d45d573714cfcc756763d2a43a98ebd3e801a1c80f4f0e1646fd0a58a5f6"
+    },
+    {
+      "path": "sdk/ontology/actions/deployWorker.ts",
+      "sha256": "13f9af6dc2ca28f486ef0c4ef9390e6fb148df5c6db424e7178c0af9c2647af5"
+    },
+    {
+      "path": "sdk/ontology/actions/detachPeerConnection.ts",
+      "sha256": "c6982176bd1479090b47b65b576d040e39de4fffacc862a166c5257cf3a2d08c"
+    },
+    {
+      "path": "sdk/ontology/actions/recordNewView.ts",
+      "sha256": "490f9cd76db8835afaeb7f485c017d8bc68c788dff4ce24a8f169956a013bab5"
+    },
+    {
+      "path": "sdk/ontology/actions/registerPeerConnection.ts",
+      "sha256": "22f0ba782bb3f815a93567b23beaf9059bcc0d454afa9564d79028679c54aba4"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyQuorumCertificate.ts",
+      "sha256": "d6886b2161f3bdd429ee15d95fd6e3e9dff51a9cea5fae8fcb1137353e15b450"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "f43bc31c27bf5e1e2e05f1ac5b1066b9b98a2e9ae9f1abc8b00af7244bd45094"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "71ddec1eafc79a98426e5b503700581484d85749b908c70f89d4ff25cebae066"
+    },
+    {
+      "path": "sdk/ontology/objects/HubState.ts",
+      "sha256": "324bc292c66b135f2b12d5945c22f564ce23e10435ccc81b2c22bac910cb1e21"
+    },
+    {
+      "path": "sdk/ontology/objects/NewViewMessage.ts",
+      "sha256": "3655efeb14ddbfaa0c00deb0d3fa3d8492f240e2585bd88a08c81840491f22c2"
+    },
+    {
+      "path": "sdk/ontology/objects/PeerConnection.ts",
+      "sha256": "8f7cf73b0504a58c336c067f196b930d6047b02140b7297f0dca8667d59391ff"
+    },
+    {
+      "path": "sdk/ontology/objects/QuorumCertificate.ts",
+      "sha256": "d553d3bd32c3f7fdbae02434d2226a7f7c9bfae8307e5037ba1e2a8c1c9cef34"
+    },
+    {
+      "path": "sdk/ontology/objects/WitnessSignature.ts",
+      "sha256": "09da3328ccb854c0d35d0d81114586a0e450094fefc02966b5d05afc4947b3a8"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkerDeployment.ts",
+      "sha256": "1828c4d99fb2505f942173ebd98a53bfd6105f3cbb6dc6a96fe09d63e52b068a"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-engi-node
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.enginodepeer.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-engi-node")
+  (:iri-base "https://itonami.cloud/ns/engi-node-peer#")
+
+  (class :engi-node-peer/PeerConnection
+    (:extends [:kotoba/Resource])
+    (:implements [:engi-node-peer/DomainGovernedArtifact])
+    (:primary-key :engi-node-peer/connectionId)
+    (:required [:engi-node-peer/connectionId :engi-node-peer/peerId :engi-node-peer/connectedAt :engi-node-peer/lastSeenAt :engi-node-peer/isActive :engi-node-peer/messageId])
+    (:invariant "A PeerConnection must transition from active to inactive exactly once; it cannot re-activate after detachment.")
+    (:meaning "governs"))
+
+  (class :engi-node-peer/QuorumCertificate
+    (:extends [:kotoba/Resource])
+    (:implements [:engi-node-peer/DomainGovernedArtifact])
+    (:primary-key :engi-node-peer/certificateId)
+    (:required [:engi-node-peer/certificateId :engi-node-peer/viewNumber :engi-node-peer/witnessCount :engi-node-peer/isVerified :engi-node-peer/verificationReason :engi-node-peer/verifiedAt :engi-node-peer/messageId])
+    (:invariant "A QuorumCertificate is verified only if every WitnessSignature is individually valid AND bound into the signed payload.")
+    (:meaning "governs"))
+
+  (class :engi-node-peer/WitnessSignature
+    (:extends [:kotoba/Resource])
+    (:implements [:engi-node-peer/DomainGovernedArtifact])
+    (:primary-key :engi-node-peer/signatureId)
+    (:required [:engi-node-peer/signatureId :engi-node-peer/witnessId :engi-node-peer/isValid :engi-node-peer/isBoundToPayload :engi-node-peer/certificateId])
+    (:invariant "HubState.activePeerCount must always equal the count of PeerConnections with isActive=true linked to this hub.")
+    (:meaning "governs"))
+
+  (class :engi-node-peer/HubState
+    (:extends [:kotoba/Resource])
+    (:implements [:engi-node-peer/DomainGovernedArtifact])
+    (:primary-key :engi-node-peer/hubId)
+    (:required [:engi-node-peer/hubId :engi-node-peer/lastViewNumber :engi-node-peer/activePeerCount :engi-node-peer/observabilityEnabled :engi-node-peer/lastUpdatedAt :engi-node-peer/connectionId :engi-node-peer/deploymentId])
+    (:invariant "A WorkerDeployment cannot be marked isDeployed=true unless the WASM build target (wasm32-browser) completed successfully.")
+    (:meaning "governs"))
+
+  (class :engi-node-peer/WorkerDeployment
+    (:extends [:kotoba/Resource])
+    (:implements [:engi-node-peer/DomainGovernedArtifact])
+    (:primary-key :engi-node-peer/deploymentId)
+    (:required [:engi-node-peer/deploymentId :engi-node-peer/workerName :engi-node-peer/compatibilityDate :engi-node-peer/isDeployed :engi-node-peer/deployedAt])
+    (:invariant "NewViewMessage.viewNumber values received by a HubState must be monotonically non-decreasing.")
+    (:meaning "governs"))
+
+  (class :engi-node-peer/NewViewMessage
+    (:extends [:kotoba/Resource])
+    (:implements [:engi-node-peer/DomainGovernedArtifact])
+    (:primary-key :engi-node-peer/messageId)
+    (:required [:engi-node-peer/messageId :engi-node-peer/viewNumber :engi-node-peer/isSigned :engi-node-peer/receivedAt :engi-node-peer/sourcePeerId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An inbound new-view message received by the engi-node, carrying a quorum certificate for verification."))
+
+  (relation :engi-node-peer/peerConnectionHolds
+    (:from :engi-node-peer/PeerConnection)
+    (:to :engi-node-peer/HubState)
+    (:foreign-key :engi-node-peer/connectionId))
+
+  (relation :engi-node-peer/quorumCertificateContains
+    (:from :engi-node-peer/QuorumCertificate)
+    (:to :engi-node-peer/WitnessSignature)
+    (:foreign-key :engi-node-peer/certificateId))
+
+  (relation :engi-node-peer/newViewMessageCarries
+    (:from :engi-node-peer/NewViewMessage)
+    (:to :engi-node-peer/QuorumCertificate)
+    (:foreign-key :engi-node-peer/messageId))
+
+  (relation :engi-node-peer/workerDeploymentServes
+    (:from :engi-node-peer/WorkerDeployment)
+    (:to :engi-node-peer/HubState)
+    (:foreign-key :engi-node-peer/deploymentId))
+
+  (relation :engi-node-peer/newViewMessageFrom
+    (:from :engi-node-peer/NewViewMessage)
+    (:to :engi-node-peer/PeerConnection)
+    (:foreign-key :engi-node-peer/messageId))
+
+  (action :engi-node-peer/verify-quorum-certificate
+    (:target :engi-node-peer/QuorumCertificate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verify all Ed25519 signatures in a quorum certificate using WebCrypto and record the verdict."))
+
+  (action :engi-node-peer/register-peer-connection
+    (:target :engi-node-peer/PeerConnection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new WebSocket peer connection in the hub state when a peer dials in."))
+
+  (action :engi-node-peer/deploy-worker
+    (:target :engi-node-peer/WorkerDeployment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Compile the WASM target and deploy the engi-node Worker to Cloudflare via wrangler."))
+
+  (action :engi-node-peer/record-new-view
+    (:target :engi-node-peer/NewViewMessage)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record an inbound new-view message and update the hub's last observed view number."))
+
+  (action :engi-node-peer/detach-peer-connection
+    (:target :engi-node-peer/PeerConnection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a peer connection as inactive when the WebSocket closes or the peer disconnects."))
+
+)
