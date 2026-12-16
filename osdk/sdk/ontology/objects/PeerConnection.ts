@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { QuorumCertificate } from './QuorumCertificate.js';
 import type { HubState } from './HubState.js';
-import type { NewViewMessage } from './NewViewMessage.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +20,36 @@ import type {
 
 export namespace PeerConnection {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'connectedAt'
     | 'connectionId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastSeenAt'
-    | 'messageId'
-    | 'peerId'
+    | 'hubId'
+    | 'isEgressPermitted'
+    | 'lastSeenViewHeight'
+    | 'ontologyVerificationState'
+    | 'peerPublicKey'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly peerConnection: $SingleLinkAccessor<NewViewMessage>;
-    readonly peerConnections: HubState.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly quorumCertificates: QuorumCertificate.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly trackingHub: $SingleLinkAccessor<HubState>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +89,39 @@ export namespace PeerConnection {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'HubId'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly hubId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSeenAt'
+     *   display name: 'IsEgressPermitted'
      */
-    readonly lastSeenAt: $PropType['timestamp'] | undefined;
+    readonly isEgressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MessageId'
+     *   display name: 'LastSeenViewHeight'
      */
-    readonly messageId: $PropType['string'] | undefined;
+    readonly lastSeenViewHeight: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeerId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly peerId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PeerPublicKey'
+     */
+    readonly peerPublicKey: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +164,7 @@ export interface PeerConnection extends $ObjectTypeDefinition {
     strictProps: PeerConnection.StrictProps;
     requiredProps: 'connectionId';
     apiName: 'PeerConnection';
-    description: 'A WebSocket peer connection held by the engi-node Worker, representing one remote engi peer attached to the hub.';
+    description: 'A WebSocket peer connection managed by the Durable Object Hub, representing an inbound engi peer that has upgraded to the /peer endpoint.';
     displayName: 'Peer Connection';
     icon: {
       type: 'blueprint';
@@ -148,19 +173,27 @@ export interface PeerConnection extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      peerConnection: $ObjectMetadata.Link<NewViewMessage, false>;
-      peerConnections: $ObjectMetadata.Link<HubState, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      quorumCertificates: $ObjectMetadata.Link<QuorumCertificate, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      trackingHub: $ObjectMetadata.Link<HubState, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'connectionId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +233,39 @@ export interface PeerConnection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'HubId'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hubId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSeenAt'
+       *   display name: 'IsEgressPermitted'
        */
-      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isEgressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MessageId'
+       *   display name: 'LastSeenViewHeight'
        */
-      messageId: $PropertyDef<'string', 'nullable', 'single'>;
+      lastSeenViewHeight: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeerId'
+       *   display name: 'OntologyVerificationState'
        */
-      peerId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PeerPublicKey'
+       */
+      peerPublicKey: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

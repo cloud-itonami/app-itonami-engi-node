@@ -17,23 +17,32 @@ import type {
 
 export namespace WorkerDeployment {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'compatibilityDate'
     | 'createdAt'
     | 'deployedAt'
     | 'deploymentId'
+    | 'deploymentVersion'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeployed'
+    | 'isLive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'workerName';
+    | 'validationDigest';
 
   export interface Links {
-    readonly hubStates: HubState.ObjectSet;
+    readonly servedHubStates: HubState.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,6 +70,12 @@ export namespace WorkerDeployment {
     /**
      *   property status: active
      *
+     *   display name: 'DeploymentVersion'
+     */
+    readonly deploymentVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
@@ -79,9 +94,21 @@ export namespace WorkerDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployed'
+     *   display name: 'IsLive'
      */
-    readonly isDeployed: $PropType['boolean'] | undefined;
+    readonly isLive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,12 +121,6 @@ export namespace WorkerDeployment {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkerName'
-     */
-    readonly workerName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +151,7 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     strictProps: WorkerDeployment.StrictProps;
     requiredProps: 'deploymentId';
     apiName: 'WorkerDeployment';
-    description: 'A deployment of the engi-node Cloudflare Worker, tracking build and deploy lifecycle.';
+    description: 'A deployment record for the engi-node Cloudflare Worker, tracking build artifacts and deployment lifecycle.';
     displayName: 'Worker Deployment';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hubStates: $ObjectMetadata.Link<HubState, true>;
+      servedHubStates: $ObjectMetadata.Link<HubState, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'deploymentId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,6 +205,12 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DeploymentVersion'
+       */
+      deploymentVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
@@ -196,9 +229,21 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployed'
+       *   display name: 'IsLive'
        */
-      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,12 +256,6 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkerName'
-       */
-      workerName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.WorkerDeployment';
     status: 'ACTIVE';

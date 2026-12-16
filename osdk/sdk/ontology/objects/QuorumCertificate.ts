@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { PeerConnection } from './PeerConnection.js';
 import type { WitnessSignature } from './WitnessSignature.js';
 import type { NewViewMessage } from './NewViewMessage.js';
 import type {
@@ -18,22 +19,27 @@ import type {
 
 export namespace QuorumCertificate {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'certificateId'
+    | 'connectionId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
     | 'messageId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'verificationReason'
     | 'verifiedAt'
-    | 'viewNumber'
+    | 'viewHeight'
     | 'witnessCount';
 
   export interface Links {
-    readonly newViewMessage: $SingleLinkAccessor<NewViewMessage>;
+    readonly sourceConnection: $SingleLinkAccessor<PeerConnection>;
+    readonly sourceMessage: $SingleLinkAccessor<NewViewMessage>;
     readonly witnessSignatures: WitnessSignature.ObjectSet;
   }
 
@@ -41,9 +47,21 @@ export namespace QuorumCertificate {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CertificateId'
      */
     readonly certificateId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConnectionId'
+     */
+    readonly connectionId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,6 +101,18 @@ export namespace QuorumCertificate {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -107,9 +137,9 @@ export namespace QuorumCertificate {
     /**
      *   property status: active
      *
-     *   display name: 'ViewNumber'
+     *   display name: 'ViewHeight'
      */
-    readonly viewNumber: $PropType['integer'] | undefined;
+    readonly viewHeight: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +176,7 @@ export interface QuorumCertificate extends $ObjectTypeDefinition {
     strictProps: QuorumCertificate.StrictProps;
     requiredProps: 'certificateId';
     apiName: 'QuorumCertificate';
-    description: 'A signed quorum certificate carried by a new-view message, verified by the hub via WebCrypto Ed25519 signatures.';
+    description: 'A quorum certificate carried inside a new-view message, containing witness signatures that must be verified by the hub.';
     displayName: 'Quorum Certificate';
     icon: {
       type: 'blueprint';
@@ -155,13 +185,14 @@ export interface QuorumCertificate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      newViewMessage: $ObjectMetadata.Link<NewViewMessage, false>;
+      sourceConnection: $ObjectMetadata.Link<PeerConnection, false>;
+      sourceMessage: $ObjectMetadata.Link<NewViewMessage, false>;
       witnessSignatures: $ObjectMetadata.Link<WitnessSignature, true>;
     };
     pluralDisplayName: '';
@@ -171,9 +202,21 @@ export interface QuorumCertificate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CertificateId'
        */
       certificateId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConnectionId'
+       */
+      connectionId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,6 +256,18 @@ export interface QuorumCertificate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -237,9 +292,9 @@ export interface QuorumCertificate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ViewNumber'
+       *   display name: 'ViewHeight'
        */
-      viewNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      viewHeight: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace detachPeerConnection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     connectedAt: {
       displayName: 'ConnectedAt';
       multiplicity: false;
@@ -47,28 +53,40 @@ export namespace detachPeerConnection {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastSeenAt: {
-      displayName: 'LastSeenAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    messageId: {
-      displayName: 'MessageId';
+    hubId: {
+      displayName: 'HubId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    peerId: {
-      displayName: 'PeerId';
+    isEgressPermitted: {
+      displayName: 'IsEgressPermitted';
       multiplicity: false;
       nullable: false;
+      type: 'boolean';
+    };
+    lastSeenViewHeight: {
+      displayName: 'LastSeenViewHeight';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    peerPublicKey: {
+      displayName: 'PeerPublicKey';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,9 +104,11 @@ export namespace detachPeerConnection {
   };
 
   /**
-   * Mark a peer connection as inactive when the WebSocket closes or the peer disconnects.
+   * Marks a peer connection as detached when the WebSocket closes or the peer fails to respond within the keepalive window.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly connectedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly connectionId: ActionParam.PrimitiveType<'string'>;
@@ -101,13 +121,17 @@ export namespace detachPeerConnection {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly hubId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastSeenAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly isEgressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly messageId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly lastSeenViewHeight?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly peerId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly peerPublicKey: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace detachPeerConnection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a peer connection as inactive when the WebSocket closes or the peer disconnects.
+     * Marks a peer connection as detached when the WebSocket closes or the peer fails to respond within the keepalive window.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: detachPeerConnection.Params,
@@ -132,29 +156,32 @@ export namespace detachPeerConnection {
 }
 
 /**
- * Mark a peer connection as inactive when the WebSocket closes or the peer disconnects.
+ * Marks a peer connection as detached when the WebSocket closes or the peer fails to respond within the keepalive window.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} connectedAt
  * @param {ActionParam.PrimitiveType<"string">} connectionId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastSeenAt
- * @param {ActionParam.PrimitiveType<"string">} [messageId]
- * @param {ActionParam.PrimitiveType<"string">} peerId
+ * @param {ActionParam.PrimitiveType<"string">} [hubId]
+ * @param {ActionParam.PrimitiveType<"boolean">} isEgressPermitted
+ * @param {ActionParam.PrimitiveType<"integer">} [lastSeenViewHeight]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} peerPublicKey
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface detachPeerConnection extends ActionDefinition<detachPeerConnection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'detachPeerConnection';
-    description: 'Mark a peer connection as inactive when the WebSocket closes or the peer disconnects.';
+    description: 'Marks a peer connection as detached when the WebSocket closes or the peer fails to respond within the keepalive window.';
     displayName: 'Detach Peer Connection';
     modifiedEntities: {
       PeerConnection: {

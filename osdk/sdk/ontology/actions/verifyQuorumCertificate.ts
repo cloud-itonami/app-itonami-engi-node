@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyQuorumCertificate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     certificateId: {
       displayName: 'CertificateId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    connectionId: {
+      displayName: 'ConnectionId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,6 +65,18 @@ export namespace verifyQuorumCertificate {
       nullable: true;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -77,8 +101,8 @@ export namespace verifyQuorumCertificate {
       nullable: true;
       type: 'timestamp';
     };
-    viewNumber: {
-      displayName: 'ViewNumber';
+    viewHeight: {
+      displayName: 'ViewHeight';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -92,10 +116,14 @@ export namespace verifyQuorumCertificate {
   };
 
   /**
-   * Verify all Ed25519 signatures in a quorum certificate using WebCrypto and record the verdict.
+   * Verifies all witness signatures in a quorum certificate using WebCrypto Ed25519, recording the pass/fail verdict and reason.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly certificateId: ActionParam.PrimitiveType<'string'>;
+
+    readonly connectionId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,6 +137,10 @@ export namespace verifyQuorumCertificate {
 
     readonly messageId?: ActionParam.PrimitiveType<'string'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
@@ -117,7 +149,7 @@ export namespace verifyQuorumCertificate {
 
     readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly viewNumber: ActionParam.PrimitiveType<'integer'>;
+    readonly viewHeight: ActionParam.PrimitiveType<'integer'>;
 
     readonly witnessCount: ActionParam.PrimitiveType<'integer'>;
   }
@@ -125,7 +157,7 @@ export namespace verifyQuorumCertificate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Verify all Ed25519 signatures in a quorum certificate using WebCrypto and record the verdict.
+     * Verifies all witness signatures in a quorum certificate using WebCrypto Ed25519, recording the pass/fail verdict and reason.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyQuorumCertificate.Params,
@@ -140,30 +172,34 @@ export namespace verifyQuorumCertificate {
 }
 
 /**
- * Verify all Ed25519 signatures in a quorum certificate using WebCrypto and record the verdict.
+ * Verifies all witness signatures in a quorum certificate using WebCrypto Ed25519, recording the pass/fail verdict and reason.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} certificateId
+ * @param {ActionParam.PrimitiveType<"string">} [connectionId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isVerified
  * @param {ActionParam.PrimitiveType<"string">} [messageId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} [verificationReason]
  * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
- * @param {ActionParam.PrimitiveType<"integer">} viewNumber
+ * @param {ActionParam.PrimitiveType<"integer">} viewHeight
  * @param {ActionParam.PrimitiveType<"integer">} witnessCount
  */
 export interface verifyQuorumCertificate extends ActionDefinition<verifyQuorumCertificate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyQuorumCertificate';
-    description: 'Verify all Ed25519 signatures in a quorum certificate using WebCrypto and record the verdict.';
+    description: 'Verifies all witness signatures in a quorum certificate using WebCrypto Ed25519, recording the pass/fail verdict and reason.';
     displayName: 'Verify Quorum Certificate';
     modifiedEntities: {
       QuorumCertificate: {
