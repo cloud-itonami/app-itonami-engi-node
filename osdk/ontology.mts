@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-engi-node under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,24 @@ export const objPeerConnection = defineObject({
   apiName: "PeerConnection",
   displayName: "Peer Connection",
   pluralDisplayName: "Peer Connections",
-  description: "A WebSocket peer connection held by the engi-node Worker, representing one remote engi peer attached to the hub.",
+  description: "A WebSocket peer connection managed by the Durable Object Hub, representing an inbound engi peer that has upgraded to the /peer endpoint.",
   primaryKeyPropertyApiName: "connectionId",
   titlePropertyApiName: "connectionId",
   implementsInterfaces: interfaceMapping,
   properties: {
     connectionId: str(),
-    peerId: str(),
+    peerPublicKey: str(),
     connectedAt: ts(),
-    lastSeenAt: ts(),
-    isActive: bool(),
-    messageId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isEgressPermitted: bool(),
+    lastSeenViewHeight: int(),
+    hubId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,22 +155,26 @@ export const objQuorumCertificate = defineObject({
   apiName: "QuorumCertificate",
   displayName: "Quorum Certificate",
   pluralDisplayName: "Quorum Certificates",
-  description: "A signed quorum certificate carried by a new-view message, verified by the hub via WebCrypto Ed25519 signatures.",
+  description: "A quorum certificate carried inside a new-view message, containing witness signatures that must be verified by the hub.",
   primaryKeyPropertyApiName: "certificateId",
   titlePropertyApiName: "certificateId",
   implementsInterfaces: interfaceMapping,
   properties: {
     certificateId: str(),
-    viewNumber: int(),
+    viewHeight: int(),
     witnessCount: int(),
     isVerified: bool(),
     verificationReason: str(),
     verifiedAt: ts(),
+    connectionId: str(),
     messageId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,20 +184,23 @@ export const objWitnessSignature = defineObject({
   apiName: "WitnessSignature",
   displayName: "Witness Signature",
   pluralDisplayName: "Witness Signatures",
-  description: "An individual Ed25519 signature from a witness, bound into the signed payload of a quorum certificate.",
+  description: "An individual Ed25519 signature from a witness, embedded within a quorum certificate.",
   primaryKeyPropertyApiName: "signatureId",
   titlePropertyApiName: "signatureId",
   implementsInterfaces: interfaceMapping,
   properties: {
     signatureId: str(),
-    witnessId: str(),
-    isValid: bool(),
-    isBoundToPayload: bool(),
+    witnessPublicKey: str(),
+    signatureBytes: str(),
+    isValidAtPosition: bool(),
     certificateId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,22 +210,24 @@ export const objHubState = defineObject({
   apiName: "HubState",
   displayName: "Hub State",
   pluralDisplayName: "Hub States",
-  description: "The shared state held by the Durable Object Hub, tracking connected peers and the last observed view.",
+  description: "The shared state held by the Durable Object Hub, tracking connected peers, last observed view, and deployment status.",
   primaryKeyPropertyApiName: "hubId",
   titlePropertyApiName: "hubId",
   implementsInterfaces: interfaceMapping,
   properties: {
     hubId: str(),
-    lastViewNumber: int(),
     activePeerCount: int(),
-    observabilityEnabled: bool(),
-    lastUpdatedAt: ts(),
-    connectionId: str(),
+    lastObservedViewHeight: int(),
+    lastObservedAt: ts(),
+    isOperational: bool(),
     deploymentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,20 +237,23 @@ export const objWorkerDeployment = defineObject({
   apiName: "WorkerDeployment",
   displayName: "Worker Deployment",
   pluralDisplayName: "Worker Deployments",
-  description: "A deployment of the engi-node Cloudflare Worker, tracking build and deploy lifecycle.",
+  description: "A deployment record for the engi-node Cloudflare Worker, tracking build artifacts and deployment lifecycle.",
   primaryKeyPropertyApiName: "deploymentId",
   titlePropertyApiName: "deploymentId",
   implementsInterfaces: interfaceMapping,
   properties: {
     deploymentId: str(),
-    workerName: str(),
-    compatibilityDate: str(),
-    isDeployed: bool(),
+    deploymentVersion: str(),
     deployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isLive: bool(),
+    compatibilityDate: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,50 +263,53 @@ export const objNewViewMessage = defineObject({
   apiName: "NewViewMessage",
   displayName: "New View Message",
   pluralDisplayName: "New View Messages",
-  description: "An inbound new-view message received by the engi-node, carrying a quorum certificate for verification.",
+  description: "An inbound new-view message received by the hub, carrying a quorum certificate and view transition data.",
   primaryKeyPropertyApiName: "messageId",
   titlePropertyApiName: "messageId",
   implementsInterfaces: interfaceMapping,
   properties: {
     messageId: str(),
-    viewNumber: int(),
+    viewHeight: int(),
     isSigned: bool(),
     receivedAt: ts(),
-    sourcePeerId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceConnectionId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkPeerConnectionHolds = defineLink({
-  apiName: "peerConnectionHolds",
+export const linkPeerConnectionHasQuorumCertificate = defineLink({
+  apiName: "peerConnectionHasQuorumCertificate",
   one: {
     object: objPeerConnection,
     metadata: {
-      apiName: "peerConnections",
-      displayName: "peerConnections",
-      pluralDisplayName: "peerConnections",
+      apiName: "quorumCertificates",
+      displayName: "quorumCertificates",
+      pluralDisplayName: "quorumCertificates",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objHubState,
+    object: objQuorumCertificate,
     metadata: {
-      apiName: "hubState",
-      displayName: "hubState",
-      pluralDisplayName: "hubState",
+      apiName: "sourceConnection",
+      displayName: "sourceConnection",
+      pluralDisplayName: "sourceConnection",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "connectionId",
 });
 
-export const linkQuorumCertificateContains = defineLink({
-  apiName: "quorumCertificateContains",
+export const linkQuorumCertificateContainsWitnessSignature = defineLink({
+  apiName: "quorumCertificateContainsWitnessSignature",
   one: {
     object: objQuorumCertificate,
     metadata: {
@@ -260,114 +322,141 @@ export const linkQuorumCertificateContains = defineLink({
   toMany: {
     object: objWitnessSignature,
     metadata: {
-      apiName: "quorumCertificate",
-      displayName: "quorumCertificate",
-      pluralDisplayName: "quorumCertificate",
+      apiName: "parentCertificate",
+      displayName: "parentCertificate",
+      pluralDisplayName: "parentCertificate",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "certificateId",
 });
 
-export const linkNewViewMessageCarries = defineLink({
-  apiName: "newViewMessageCarries",
+export const linkHubStateTracksPeerConnection = defineLink({
+  apiName: "hubStateTracksPeerConnection",
   one: {
-    object: objNewViewMessage,
-    metadata: {
-      apiName: "quorumCertificates",
-      displayName: "quorumCertificates",
-      pluralDisplayName: "quorumCertificates",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objQuorumCertificate,
-    metadata: {
-      apiName: "newViewMessage",
-      displayName: "newViewMessage",
-      pluralDisplayName: "newViewMessage",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "messageId",
-});
-
-export const linkWorkerDeploymentServes = defineLink({
-  apiName: "workerDeploymentServes",
-  one: {
-    object: objWorkerDeployment,
-    metadata: {
-      apiName: "hubStates",
-      displayName: "hubStates",
-      pluralDisplayName: "hubStates",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objHubState,
     metadata: {
-      apiName: "workerDeployment",
-      displayName: "workerDeployment",
-      pluralDisplayName: "workerDeployment",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "deploymentId",
-});
-
-export const linkNewViewMessageFrom = defineLink({
-  apiName: "newViewMessageFrom",
-  one: {
-    object: objNewViewMessage,
-    metadata: {
-      apiName: "newViewMessages",
-      displayName: "newViewMessages",
-      pluralDisplayName: "newViewMessages",
+      apiName: "trackedConnections",
+      displayName: "trackedConnections",
+      pluralDisplayName: "trackedConnections",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPeerConnection,
     metadata: {
-      apiName: "peerConnection",
-      displayName: "peerConnection",
-      pluralDisplayName: "peerConnection",
+      apiName: "trackingHub",
+      displayName: "trackingHub",
+      pluralDisplayName: "trackingHub",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "hubId",
+});
+
+export const linkNewViewMessageCarriesQuorumCertificate = defineLink({
+  apiName: "newViewMessageCarriesQuorumCertificate",
+  one: {
+    object: objNewViewMessage,
+    metadata: {
+      apiName: "carriedCertificates",
+      displayName: "carriedCertificates",
+      pluralDisplayName: "carriedCertificates",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objQuorumCertificate,
+    metadata: {
+      apiName: "sourceMessage",
+      displayName: "sourceMessage",
+      pluralDisplayName: "sourceMessage",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "messageId",
 });
 
-export const actionVerifyQuorumCertificate = defineCreateObjectAction({
-  objectType: objQuorumCertificate,
-  apiName: "verify-quorum-certificate",
-  displayName: "Verify Quorum Certificate",
-  description: "Verify all Ed25519 signatures in a quorum certificate using WebCrypto and record the verdict.",
-  status: "active",
-  parameterConfiguration: {
-    certificateId: reqStr(),
-    viewNumber: reqInt(),
-    witnessCount: reqInt(),
-    isVerified: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkWorkerDeploymentServesHubState = defineLink({
+  apiName: "workerDeploymentServesHubState",
+  one: {
+    object: objWorkerDeployment,
+    metadata: {
+      apiName: "servedHubStates",
+      displayName: "servedHubStates",
+      pluralDisplayName: "servedHubStates",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objHubState,
+    metadata: {
+      apiName: "servingDeployment",
+      displayName: "servingDeployment",
+      pluralDisplayName: "servingDeployment",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "deploymentId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "engiNodePeerVerificationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "engiNodePeerVerificationGovernedRecords",
+      displayName: "engiNodePeerVerificationGovernedRecords",
+      pluralDisplayName: "engiNodePeerVerificationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPeerConnection,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "engiNodePeerVerificationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "engiNodePeerVerificationDomainItems",
+      displayName: "engiNodePeerVerificationDomainItems",
+      pluralDisplayName: "engiNodePeerVerificationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPeerConnection,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterPeerConnection = defineCreateObjectAction({
   objectType: objPeerConnection,
   apiName: "register-peer-connection",
   displayName: "Register Peer Connection",
-  description: "Register a new WebSocket peer connection in the hub state when a peer dials in.",
+  description: "Registers a new inbound peer connection when a WebSocket upgrade is accepted on the /peer endpoint, recording the peer's public key and connection timestamp.",
   status: "active",
   parameterConfiguration: {
     connectionId: reqStr(),
-    peerId: reqStr(),
+    peerPublicKey: reqStr(),
     connectedAt: reqTs(),
-    lastSeenAt: reqTs(),
+    isEgressPermitted: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -376,17 +465,17 @@ export const actionRegisterPeerConnection = defineCreateObjectAction({
   },
 });
 
-export const actionDeployWorker = defineCreateObjectAction({
-  objectType: objWorkerDeployment,
-  apiName: "deploy-worker",
-  displayName: "Deploy Worker",
-  description: "Compile the WASM target and deploy the engi-node Worker to Cloudflare via wrangler.",
+export const actionVerifyQuorumCertificate = defineCreateObjectAction({
+  objectType: objQuorumCertificate,
+  apiName: "verify-quorum-certificate",
+  displayName: "Verify Quorum Certificate",
+  description: "Verifies all witness signatures in a quorum certificate using WebCrypto Ed25519, recording the pass/fail verdict and reason.",
   status: "active",
   parameterConfiguration: {
-    deploymentId: reqStr(),
-    workerName: reqStr(),
-    compatibilityDate: reqStr(),
-    isDeployed: reqBool(),
+    certificateId: reqStr(),
+    viewHeight: reqInt(),
+    witnessCount: reqInt(),
+    isVerified: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -399,11 +488,11 @@ export const actionRecordNewView = defineCreateObjectAction({
   objectType: objNewViewMessage,
   apiName: "record-new-view",
   displayName: "Record New View",
-  description: "Record an inbound new-view message and update the hub's last observed view number.",
+  description: "Records an inbound new-view message, linking it to the source peer connection and its carried quorum certificate.",
   status: "active",
   parameterConfiguration: {
     messageId: reqStr(),
-    viewNumber: reqInt(),
+    viewHeight: reqInt(),
     isSigned: reqBool(),
     receivedAt: reqTs(),
     egressPermitted: reqBool(),
@@ -418,13 +507,32 @@ export const actionDetachPeerConnection = defineCreateObjectAction({
   objectType: objPeerConnection,
   apiName: "detach-peer-connection",
   displayName: "Detach Peer Connection",
-  description: "Mark a peer connection as inactive when the WebSocket closes or the peer disconnects.",
+  description: "Marks a peer connection as detached when the WebSocket closes or the peer fails to respond within the keepalive window.",
   status: "active",
   parameterConfiguration: {
     connectionId: reqStr(),
-    peerId: reqStr(),
+    peerPublicKey: reqStr(),
     connectedAt: reqTs(),
-    lastSeenAt: reqTs(),
+    isEgressPermitted: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeployWorker = defineCreateObjectAction({
+  objectType: objWorkerDeployment,
+  apiName: "deploy-worker",
+  displayName: "Deploy Worker",
+  description: "Records a new worker deployment after amu compilation and wrangler deploy, tracking the artifact version and compatibility date.",
+  status: "active",
+  parameterConfiguration: {
+    deploymentId: reqStr(),
+    deploymentVersion: reqStr(),
+    deployedAt: reqTs(),
+    isLive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

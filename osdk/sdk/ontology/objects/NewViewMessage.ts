@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { QuorumCertificate } from './QuorumCertificate.js';
-import type { PeerConnection } from './PeerConnection.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +17,32 @@ import type {
 
 export namespace NewViewMessage {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isSigned'
     | 'messageId'
+    | 'ontologyVerificationState'
     | 'receivedAt'
-    | 'sourcePeerId'
+    | 'repositoryAnchorId'
+    | 'sourceConnectionId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'viewNumber';
+    | 'viewHeight';
 
   export interface Links {
-    readonly newViewMessages: PeerConnection.ObjectSet;
-    readonly quorumCertificates: QuorumCertificate.ObjectSet;
+    readonly carriedCertificates: QuorumCertificate.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,15 +82,27 @@ export namespace NewViewMessage {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ReceivedAt'
      */
     readonly receivedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourcePeerId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourcePeerId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceConnectionId'
+     */
+    readonly sourceConnectionId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +118,9 @@ export namespace NewViewMessage {
     /**
      *   property status: active
      *
-     *   display name: 'ViewNumber'
+     *   display name: 'ViewHeight'
      */
-    readonly viewNumber: $PropType['integer'] | undefined;
+    readonly viewHeight: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,7 +151,7 @@ export interface NewViewMessage extends $ObjectTypeDefinition {
     strictProps: NewViewMessage.StrictProps;
     requiredProps: 'messageId';
     apiName: 'NewViewMessage';
-    description: 'An inbound new-view message received by the engi-node, carrying a quorum certificate for verification.';
+    description: 'An inbound new-view message received by the hub, carrying a quorum certificate and view transition data.';
     displayName: 'New View Message';
     icon: {
       type: 'blueprint';
@@ -141,19 +160,24 @@ export interface NewViewMessage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      newViewMessages: $ObjectMetadata.Link<PeerConnection, true>;
-      quorumCertificates: $ObjectMetadata.Link<QuorumCertificate, true>;
+      carriedCertificates: $ObjectMetadata.Link<QuorumCertificate, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'messageId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,15 +217,27 @@ export interface NewViewMessage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ReceivedAt'
        */
       receivedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourcePeerId'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourcePeerId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceConnectionId'
+       */
+      sourceConnectionId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,9 +253,9 @@ export interface NewViewMessage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ViewNumber'
+       *   display name: 'ViewHeight'
        */
-      viewNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      viewHeight: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.NewViewMessage';
     status: 'ACTIVE';

@@ -19,22 +19,24 @@ import type {
 export namespace HubState {
   export type PropertyKeys =
     | 'activePeerCount'
-    | 'connectionId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'deploymentId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'hubId'
-    | 'lastUpdatedAt'
-    | 'lastViewNumber'
-    | 'observabilityEnabled'
+    | 'isOperational'
+    | 'lastObservedAt'
+    | 'lastObservedViewHeight'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly hubState: $SingleLinkAccessor<PeerConnection>;
-    readonly workerDeployment: $SingleLinkAccessor<WorkerDeployment>;
+    readonly servingDeployment: $SingleLinkAccessor<WorkerDeployment>;
+    readonly trackedConnections: PeerConnection.ObjectSet;
   }
 
   export interface Props {
@@ -47,9 +49,9 @@ export namespace HubState {
     /**
      *   property status: active
      *
-     *   display name: 'ConnectionId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly connectionId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,21 +91,33 @@ export namespace HubState {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdatedAt'
+     *   display name: 'IsOperational'
      */
-    readonly lastUpdatedAt: $PropType['timestamp'] | undefined;
+    readonly isOperational: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastViewNumber'
+     *   display name: 'LastObservedAt'
      */
-    readonly lastViewNumber: $PropType['integer'] | undefined;
+    readonly lastObservedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservabilityEnabled'
+     *   display name: 'LastObservedViewHeight'
      */
-    readonly observabilityEnabled: $PropType['boolean'] | undefined;
+    readonly lastObservedViewHeight: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +160,7 @@ export interface HubState extends $ObjectTypeDefinition {
     strictProps: HubState.StrictProps;
     requiredProps: 'hubId';
     apiName: 'HubState';
-    description: 'The shared state held by the Durable Object Hub, tracking connected peers and the last observed view.';
+    description: 'The shared state held by the Durable Object Hub, tracking connected peers, last observed view, and deployment status.';
     displayName: 'Hub State';
     icon: {
       type: 'blueprint';
@@ -155,14 +169,14 @@ export interface HubState extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hubState: $ObjectMetadata.Link<PeerConnection, false>;
-      workerDeployment: $ObjectMetadata.Link<WorkerDeployment, false>;
+      servingDeployment: $ObjectMetadata.Link<WorkerDeployment, false>;
+      trackedConnections: $ObjectMetadata.Link<PeerConnection, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'hubId';
@@ -177,9 +191,9 @@ export interface HubState extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConnectionId'
+       *   display name: 'CanonicalTargetId'
        */
-      connectionId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +233,33 @@ export interface HubState extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdatedAt'
+       *   display name: 'IsOperational'
        */
-      lastUpdatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastViewNumber'
+       *   display name: 'LastObservedAt'
        */
-      lastViewNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastObservedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservabilityEnabled'
+       *   display name: 'LastObservedViewHeight'
        */
-      observabilityEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastObservedViewHeight: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

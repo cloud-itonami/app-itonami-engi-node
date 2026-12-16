@@ -17,23 +17,32 @@ import type {
 
 export namespace WitnessSignature {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'certificateId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isBoundToPayload'
-    | 'isValid'
+    | 'isValidAtPosition'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'signatureBytes'
     | 'signatureId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'witnessId';
+    | 'witnessPublicKey';
 
   export interface Links {
-    readonly quorumCertificate: $SingleLinkAccessor<QuorumCertificate>;
+    readonly parentCertificate: $SingleLinkAccessor<QuorumCertificate>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +76,27 @@ export namespace WitnessSignature {
     /**
      *   property status: active
      *
-     *   display name: 'IsBoundToPayload'
+     *   display name: 'IsValidAtPosition'
      */
-    readonly isBoundToPayload: $PropType['boolean'] | undefined;
+    readonly isValidAtPosition: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsValid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isValid: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignatureBytes'
+     */
+    readonly signatureBytes: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,9 +118,9 @@ export namespace WitnessSignature {
     /**
      *   property status: active
      *
-     *   display name: 'WitnessId'
+     *   display name: 'WitnessPublicKey'
      */
-    readonly witnessId: $PropType['string'] | undefined;
+    readonly witnessPublicKey: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +151,7 @@ export interface WitnessSignature extends $ObjectTypeDefinition {
     strictProps: WitnessSignature.StrictProps;
     requiredProps: 'signatureId';
     apiName: 'WitnessSignature';
-    description: 'An individual Ed25519 signature from a witness, bound into the signed payload of a quorum certificate.';
+    description: 'An individual Ed25519 signature from a witness, embedded within a quorum certificate.';
     displayName: 'Witness Signature';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface WitnessSignature extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      quorumCertificate: $ObjectMetadata.Link<QuorumCertificate, false>;
+      parentCertificate: $ObjectMetadata.Link<QuorumCertificate, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'signatureId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +211,27 @@ export interface WitnessSignature extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsBoundToPayload'
+       *   display name: 'IsValidAtPosition'
        */
-      isBoundToPayload: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isValidAtPosition: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsValid'
+       *   display name: 'OntologyVerificationState'
        */
-      isValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignatureBytes'
+       */
+      signatureBytes: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -214,9 +253,9 @@ export interface WitnessSignature extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WitnessId'
+       *   display name: 'WitnessPublicKey'
        */
-      witnessId: $PropertyDef<'string', 'nullable', 'single'>;
+      witnessPublicKey: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.WitnessSignature';
     status: 'ACTIVE';

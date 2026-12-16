@@ -2,7 +2,7 @@
   "actionTypes": {
     "deploy-worker": {
       "apiName": "deploy-worker",
-      "description": "Compile the WASM target and deploy the engi-node Worker to Cloudflare via wrangler.",
+      "description": "Records a new worker deployment after amu compilation and wrangler deploy, tracking the artifact version and compatibility date.",
       "displayName": "Deploy Worker",
       "operations": [
         {
@@ -11,13 +11,22 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "compatibilityDate": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "CompatibilityDate",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -35,7 +44,7 @@
           },
           "description": "",
           "displayName": "DeployedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "deploymentId": {
@@ -44,6 +53,15 @@
           },
           "description": "",
           "displayName": "DeploymentId",
+          "required": true,
+          "typeClasses": []
+        },
+        "deploymentVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DeploymentVersion",
           "required": true,
           "typeClasses": []
         },
@@ -118,13 +136,31 @@
             }
           }
         },
-        "isDeployed": {
+        "isLive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsDeployed",
+          "displayName": "IsLive",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -144,15 +180,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "workerName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkerName",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.deploy-worker",
@@ -160,7 +187,7 @@
     },
     "detach-peer-connection": {
       "apiName": "detach-peer-connection",
-      "description": "Mark a peer connection as inactive when the WebSocket closes or the peer disconnects.",
+      "description": "Marks a peer connection as detached when the WebSocket closes or the peer fails to respond within the keepalive window.",
       "displayName": "Detach Peer Connection",
       "operations": [
         {
@@ -169,6 +196,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "connectedAt": {
           "dataType": {
             "type": "timestamp"
@@ -267,40 +303,58 @@
             }
           }
         },
-        "isActive": {
+        "hubId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HubId",
+          "required": false,
+          "typeClasses": []
+        },
+        "isEgressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastSeenAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastSeenAt",
+          "displayName": "IsEgressPermitted",
           "required": true,
           "typeClasses": []
         },
-        "messageId": {
+        "lastSeenViewHeight": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "LastSeenViewHeight",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MessageId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "peerId": {
+        "peerPublicKey": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PeerId",
+          "displayName": "PeerPublicKey",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +381,7 @@
     },
     "record-new-view": {
       "apiName": "record-new-view",
-      "description": "Record an inbound new-view message and update the hub's last observed view number.",
+      "description": "Records an inbound new-view message, linking it to the source peer connection and its carried quorum certificate.",
       "displayName": "Record New View",
       "operations": [
         {
@@ -336,6 +390,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -434,6 +497,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "receivedAt": {
           "dataType": {
             "type": "timestamp"
@@ -443,12 +515,21 @@
           "required": true,
           "typeClasses": []
         },
-        "sourcePeerId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourcePeerId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceConnectionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceConnectionId",
           "required": false,
           "typeClasses": []
         },
@@ -470,12 +551,12 @@
           "required": true,
           "typeClasses": []
         },
-        "viewNumber": {
+        "viewHeight": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ViewNumber",
+          "displayName": "ViewHeight",
           "required": true,
           "typeClasses": []
         }
@@ -485,7 +566,7 @@
     },
     "register-peer-connection": {
       "apiName": "register-peer-connection",
-      "description": "Register a new WebSocket peer connection in the hub state when a peer dials in.",
+      "description": "Registers a new inbound peer connection when a WebSocket upgrade is accepted on the /peer endpoint, recording the peer's public key and connection timestamp.",
       "displayName": "Register Peer Connection",
       "operations": [
         {
@@ -494,6 +575,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "connectedAt": {
           "dataType": {
             "type": "timestamp"
@@ -592,40 +682,58 @@
             }
           }
         },
-        "isActive": {
+        "hubId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HubId",
+          "required": false,
+          "typeClasses": []
+        },
+        "isEgressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastSeenAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastSeenAt",
+          "displayName": "IsEgressPermitted",
           "required": true,
           "typeClasses": []
         },
-        "messageId": {
+        "lastSeenViewHeight": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "LastSeenViewHeight",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MessageId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "peerId": {
+        "peerPublicKey": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PeerId",
+          "displayName": "PeerPublicKey",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -652,7 +760,7 @@
     },
     "verify-quorum-certificate": {
       "apiName": "verify-quorum-certificate",
-      "description": "Verify all Ed25519 signatures in a quorum certificate using WebCrypto and record the verdict.",
+      "description": "Verifies all witness signatures in a quorum certificate using WebCrypto Ed25519, recording the pass/fail verdict and reason.",
       "displayName": "Verify Quorum Certificate",
       "operations": [
         {
@@ -661,6 +769,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "certificateId": {
           "dataType": {
             "type": "string"
@@ -668,6 +785,15 @@
           "description": "",
           "displayName": "CertificateId",
           "required": true,
+          "typeClasses": []
+        },
+        "connectionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConnectionId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -768,6 +894,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -804,12 +948,12 @@
           "required": false,
           "typeClasses": []
         },
-        "viewNumber": {
+        "viewHeight": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ViewNumber",
+          "displayName": "ViewHeight",
           "required": true,
           "typeClasses": []
         },
@@ -829,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-engi-node under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "HubState": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -948,20 +1084,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "hubState",
-          "cardinality": "ONE",
-          "displayName": "hubState",
-          "foreignKeyPropertyApiName": "connectionId",
-          "linkTypeRid": "ri.PeerConnection.peer-connection-holds.HubState",
+          "apiName": "trackedConnections",
+          "cardinality": "MANY",
+          "displayName": "trackedConnections",
+          "linkTypeRid": "ri.HubState.hub-state-tracks-peer-connection.PeerConnection",
           "objectTypeApiName": "PeerConnection",
           "status": "ACTIVE"
         },
         {
-          "apiName": "workerDeployment",
+          "apiName": "servingDeployment",
           "cardinality": "ONE",
-          "displayName": "workerDeployment",
+          "displayName": "servingDeployment",
           "foreignKeyPropertyApiName": "deploymentId",
-          "linkTypeRid": "ri.WorkerDeployment.worker-deployment-serves.HubState",
+          "linkTypeRid": "ri.WorkerDeployment.worker-deployment-serves-hub-state.HubState",
           "objectTypeApiName": "WorkerDeployment",
           "status": "ACTIVE"
         }
@@ -970,7 +1105,7 @@
         "aliases": [],
         "apiName": "HubState",
         "datasources": [],
-        "description": "The shared state held by the Durable Object Hub, tracking connected peers and the last observed view.",
+        "description": "The shared state held by the Durable Object Hub, tracking connected peers, last observed view, and deployment status.",
         "displayName": "Hub State",
         "icon": {
           "color": "#2D72D2",
@@ -992,12 +1127,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "connectionId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ConnectionId",
-            "rid": "ri.HubState.connectionId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HubState.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1076,36 +1211,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastUpdatedAt",
-            "rid": "ri.HubState.lastUpdatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastViewNumber": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "LastViewNumber",
-            "rid": "ri.HubState.lastViewNumber",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "observabilityEnabled": {
+          "isOperational": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "ObservabilityEnabled",
-            "rid": "ri.HubState.observabilityEnabled",
+            "displayName": "IsOperational",
+            "rid": "ri.HubState.isOperational",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastObservedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastObservedAt",
+            "rid": "ri.HubState.lastObservedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastObservedViewHeight": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "LastObservedViewHeight",
+            "rid": "ri.HubState.lastObservedViewHeight",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HubState.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HubState.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1146,7 +1305,7 @@
     "NewViewMessage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1155,19 +1314,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "quorumCertificates",
+          "apiName": "carriedCertificates",
           "cardinality": "MANY",
-          "displayName": "quorumCertificates",
-          "linkTypeRid": "ri.NewViewMessage.new-view-message-carries.QuorumCertificate",
+          "displayName": "carriedCertificates",
+          "linkTypeRid": "ri.NewViewMessage.new-view-message-carries-quorum-certificate.QuorumCertificate",
           "objectTypeApiName": "QuorumCertificate",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "newViewMessages",
-          "cardinality": "MANY",
-          "displayName": "newViewMessages",
-          "linkTypeRid": "ri.NewViewMessage.new-view-message-from.PeerConnection",
-          "objectTypeApiName": "PeerConnection",
           "status": "ACTIVE"
         }
       ],
@@ -1175,7 +1326,7 @@
         "aliases": [],
         "apiName": "NewViewMessage",
         "datasources": [],
-        "description": "An inbound new-view message received by the engi-node, carrying a quorum certificate for verification.",
+        "description": "An inbound new-view message received by the hub, carrying a quorum certificate and view transition data.",
         "displayName": "New View Message",
         "icon": {
           "color": "#2D72D2",
@@ -1185,6 +1336,18 @@
         "pluralDisplayName": "",
         "primaryKey": "messageId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.NewViewMessage.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1257,6 +1420,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.NewViewMessage.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "receivedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1269,12 +1444,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourcePeerId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourcePeerId",
-            "rid": "ri.NewViewMessage.sourcePeerId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.NewViewMessage.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceConnectionId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceConnectionId",
+            "rid": "ri.NewViewMessage.sourceConnectionId",
             "status": {
               "type": "active"
             },
@@ -1305,12 +1492,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "viewNumber": {
+          "viewHeight": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ViewNumber",
-            "rid": "ri.NewViewMessage.viewNumber",
+            "displayName": "ViewHeight",
+            "rid": "ri.NewViewMessage.viewHeight",
             "status": {
               "type": "active"
             },
@@ -1327,7 +1514,7 @@
     "PeerConnection": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1336,20 +1523,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "peerConnections",
+          "apiName": "quorumCertificates",
           "cardinality": "MANY",
-          "displayName": "peerConnections",
-          "linkTypeRid": "ri.PeerConnection.peer-connection-holds.HubState",
+          "displayName": "quorumCertificates",
+          "linkTypeRid": "ri.PeerConnection.peer-connection-has-quorum-certificate.QuorumCertificate",
+          "objectTypeApiName": "QuorumCertificate",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "trackingHub",
+          "cardinality": "ONE",
+          "displayName": "trackingHub",
+          "foreignKeyPropertyApiName": "hubId",
+          "linkTypeRid": "ri.HubState.hub-state-tracks-peer-connection.PeerConnection",
           "objectTypeApiName": "HubState",
           "status": "ACTIVE"
         },
         {
-          "apiName": "peerConnection",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "peerConnection",
-          "foreignKeyPropertyApiName": "messageId",
-          "linkTypeRid": "ri.NewViewMessage.new-view-message-from.PeerConnection",
-          "objectTypeApiName": "NewViewMessage",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.engi-node-peer-verification-to-repository-anchor.PeerConnection",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.engi-node-peer-verification-to-canonical-parent.PeerConnection",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1357,7 +1562,7 @@
         "aliases": [],
         "apiName": "PeerConnection",
         "datasources": [],
-        "description": "A WebSocket peer connection held by the engi-node Worker, representing one remote engi peer attached to the hub.",
+        "description": "A WebSocket peer connection managed by the Durable Object Hub, representing an inbound engi peer that has upgraded to the /peer endpoint.",
         "displayName": "Peer Connection",
         "icon": {
           "color": "#2D72D2",
@@ -1367,6 +1572,18 @@
         "pluralDisplayName": "",
         "primaryKey": "connectionId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PeerConnection.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "connectedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1439,48 +1656,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "hubId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "HubId",
+            "rid": "ri.PeerConnection.hubId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isEgressPermitted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.PeerConnection.isActive",
+            "displayName": "IsEgressPermitted",
+            "rid": "ri.PeerConnection.isEgressPermitted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSeenAt": {
+          "lastSeenViewHeight": {
             "dataType": {
-              "type": "timestamp"
+              "type": "integer"
             },
-            "displayName": "LastSeenAt",
-            "rid": "ri.PeerConnection.lastSeenAt",
+            "displayName": "LastSeenViewHeight",
+            "rid": "ri.PeerConnection.lastSeenViewHeight",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "messageId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "MessageId",
-            "rid": "ri.PeerConnection.messageId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "peerId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PeerId",
-            "rid": "ri.PeerConnection.peerId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PeerConnection.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "peerPublicKey": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PeerPublicKey",
+            "rid": "ri.PeerConnection.peerPublicKey",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PeerConnection.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1521,7 +1762,7 @@
     "QuorumCertificate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1530,19 +1771,28 @@
       },
       "linkTypes": [
         {
+          "apiName": "sourceConnection",
+          "cardinality": "ONE",
+          "displayName": "sourceConnection",
+          "foreignKeyPropertyApiName": "connectionId",
+          "linkTypeRid": "ri.PeerConnection.peer-connection-has-quorum-certificate.QuorumCertificate",
+          "objectTypeApiName": "PeerConnection",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "witnessSignatures",
           "cardinality": "MANY",
           "displayName": "witnessSignatures",
-          "linkTypeRid": "ri.QuorumCertificate.quorum-certificate-contains.WitnessSignature",
+          "linkTypeRid": "ri.QuorumCertificate.quorum-certificate-contains-witness-signature.WitnessSignature",
           "objectTypeApiName": "WitnessSignature",
           "status": "ACTIVE"
         },
         {
-          "apiName": "newViewMessage",
+          "apiName": "sourceMessage",
           "cardinality": "ONE",
-          "displayName": "newViewMessage",
+          "displayName": "sourceMessage",
           "foreignKeyPropertyApiName": "messageId",
-          "linkTypeRid": "ri.NewViewMessage.new-view-message-carries.QuorumCertificate",
+          "linkTypeRid": "ri.NewViewMessage.new-view-message-carries-quorum-certificate.QuorumCertificate",
           "objectTypeApiName": "NewViewMessage",
           "status": "ACTIVE"
         }
@@ -1551,7 +1801,7 @@
         "aliases": [],
         "apiName": "QuorumCertificate",
         "datasources": [],
-        "description": "A signed quorum certificate carried by a new-view message, verified by the hub via WebCrypto Ed25519 signatures.",
+        "description": "A quorum certificate carried inside a new-view message, containing witness signatures that must be verified by the hub.",
         "displayName": "Quorum Certificate",
         "icon": {
           "color": "#2D72D2",
@@ -1561,12 +1811,36 @@
         "pluralDisplayName": "",
         "primaryKey": "certificateId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.QuorumCertificate.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "certificateId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "CertificateId",
             "rid": "ri.QuorumCertificate.certificateId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "connectionId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConnectionId",
+            "rid": "ri.QuorumCertificate.connectionId",
             "status": {
               "type": "active"
             },
@@ -1645,6 +1919,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.QuorumCertificate.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.QuorumCertificate.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1693,12 +1991,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "viewNumber": {
+          "viewHeight": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ViewNumber",
-            "rid": "ri.QuorumCertificate.viewNumber",
+            "displayName": "ViewHeight",
+            "rid": "ri.QuorumCertificate.viewHeight",
             "status": {
               "type": "active"
             },
@@ -1727,7 +2025,7 @@
     "WitnessSignature": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1736,11 +2034,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "quorumCertificate",
+          "apiName": "parentCertificate",
           "cardinality": "ONE",
-          "displayName": "quorumCertificate",
+          "displayName": "parentCertificate",
           "foreignKeyPropertyApiName": "certificateId",
-          "linkTypeRid": "ri.QuorumCertificate.quorum-certificate-contains.WitnessSignature",
+          "linkTypeRid": "ri.QuorumCertificate.quorum-certificate-contains-witness-signature.WitnessSignature",
           "objectTypeApiName": "QuorumCertificate",
           "status": "ACTIVE"
         }
@@ -1749,7 +2047,7 @@
         "aliases": [],
         "apiName": "WitnessSignature",
         "datasources": [],
-        "description": "An individual Ed25519 signature from a witness, bound into the signed payload of a quorum certificate.",
+        "description": "An individual Ed25519 signature from a witness, embedded within a quorum certificate.",
         "displayName": "Witness Signature",
         "icon": {
           "color": "#2D72D2",
@@ -1759,6 +2057,18 @@
         "pluralDisplayName": "",
         "primaryKey": "signatureId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WitnessSignature.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "certificateId": {
             "dataType": {
               "type": "string"
@@ -1819,24 +2129,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isBoundToPayload": {
+          "isValidAtPosition": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsBoundToPayload",
-            "rid": "ri.WitnessSignature.isBoundToPayload",
+            "displayName": "IsValidAtPosition",
+            "rid": "ri.WitnessSignature.isValidAtPosition",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isValid": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsValid",
-            "rid": "ri.WitnessSignature.isValid",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WitnessSignature.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WitnessSignature.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signatureBytes": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SignatureBytes",
+            "rid": "ri.WitnessSignature.signatureBytes",
             "status": {
               "type": "active"
             },
@@ -1879,12 +2213,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "witnessId": {
+          "witnessPublicKey": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "WitnessId",
-            "rid": "ri.WitnessSignature.witnessId",
+            "displayName": "WitnessPublicKey",
+            "rid": "ri.WitnessSignature.witnessPublicKey",
             "status": {
               "type": "active"
             },
@@ -1901,7 +2235,7 @@
     "WorkerDeployment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1910,10 +2244,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "hubStates",
+          "apiName": "servedHubStates",
           "cardinality": "MANY",
-          "displayName": "hubStates",
-          "linkTypeRid": "ri.WorkerDeployment.worker-deployment-serves.HubState",
+          "displayName": "servedHubStates",
+          "linkTypeRid": "ri.WorkerDeployment.worker-deployment-serves-hub-state.HubState",
           "objectTypeApiName": "HubState",
           "status": "ACTIVE"
         }
@@ -1922,7 +2256,7 @@
         "aliases": [],
         "apiName": "WorkerDeployment",
         "datasources": [],
-        "description": "A deployment of the engi-node Cloudflare Worker, tracking build and deploy lifecycle.",
+        "description": "A deployment record for the engi-node Cloudflare Worker, tracking build artifacts and deployment lifecycle.",
         "displayName": "Worker Deployment",
         "icon": {
           "color": "#2D72D2",
@@ -1932,6 +2266,18 @@
         "pluralDisplayName": "",
         "primaryKey": "deploymentId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WorkerDeployment.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "compatibilityDate": {
             "dataType": {
               "type": "string"
@@ -1980,6 +2326,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "deploymentVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DeploymentVersion",
+            "rid": "ri.WorkerDeployment.deploymentVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
@@ -2016,12 +2374,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDeployed": {
+          "isLive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsDeployed",
-            "rid": "ri.WorkerDeployment.isDeployed",
+            "displayName": "IsLive",
+            "rid": "ri.WorkerDeployment.isLive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WorkerDeployment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WorkerDeployment.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2051,18 +2433,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "workerName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WorkerName",
-            "rid": "ri.WorkerDeployment.workerName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.WorkerDeployment",
@@ -2070,54 +2440,176 @@
         "titleProperty": "deploymentId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "engiNodePeerVerificationGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "engiNodePeerVerificationGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.engi-node-peer-verification-to-repository-anchor.PeerConnection",
+          "objectTypeApiName": "PeerConnection",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "engiNodePeerVerificationDomainItems",
+          "cardinality": "MANY",
+          "displayName": "engiNodePeerVerificationDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.engi-node-peer-verification-to-canonical-parent.PeerConnection",
+          "objectTypeApiName": "PeerConnection",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiEngiNode",
-    "description": "Ontology for the inbound half of an engi peer deployed as a Cloudflare Worker, modelling peer connections, quorum certificate verification, and hub state.",
-    "displayName": "Engi Node Peer Ontology",
+    "description": "Ontology for the inbound half of an engi peer deployed as a Cloudflare Worker, modelling peer connections, quorum certificate verification, witness signatures, hub state, and worker deployments.",
+    "displayName": "Engi Node Peer Verification Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-engi-node-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
